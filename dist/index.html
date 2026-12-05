@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Backend-focused AI Engineer bo‘lish uchun bosqichma-bosqich roadmap, stack va o‘rganish resurslari.">
+  <meta name="theme-color" content="#07111f">
+  <title>Backend AI Engineer Roadmap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Bosh sahifa">
+      <span class="brand-mark">AI</span>
+      <span>ENGINEER<span class="muted">.MAP</span></span>
+    </a>
+    <div class="top-actions">
+      <label class="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Mavzu yoki texnologiya qidiring" aria-label="Sayt bo‘yicha qidirish">
+        <kbd>/</kbd>
+      </label>
+      <button class="theme-button" id="themeButton" type="button" aria-label="Rang rejimini almashtirish">◐</button>
+      <button class="menu-button" id="menuButton" type="button" aria-label="Menyuni ochish">MENU</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <p class="eyebrow">O‘QUV YO‘LI</p>
+      <p class="progress-copy"><span id="visitedCount">0</span> / 7 stage ko‘rildi</p>
+      <div class="progress-track"><span id="progressBar"></span></div>
+    </div>
+    <nav id="stageNav" aria-label="Stage navigatsiyasi"></nav>
+    <div class="sidebar-note">
+      <span class="pulse"></span>
+      <p><strong>Asosiy formula</strong><br>30% nazariya · 70% amaliyot</p>
+    </div>
+  </aside>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> 2026 ROADMAP</p>
+        <h1>Backend bilimini<br><span>AI kuchi bilan</span><br>birlashtiring.</h1>
+        <p class="hero-lead">Production backend servislar, LLM integratsiyasi, RAG va AI observability’ni bitta aniq yo‘l xaritasida o‘rganing.</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#stage-1-python-va-dasturlash-poydevori">Roadmapni boshlash</a>
+          <a class="text-button" href="#organish-uchun-resurslar">Resurslarni ko‘rish</a>
+        </div>
+      </div>
+      <div class="hero-orbit" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="core">API<span>+</span>AI</div>
+        <span class="node node-a">PY</span><span class="node node-b">SQL</span><span class="node node-c">LLM</span><span class="node node-d">RAG</span>
+      </div>
+      <div class="stats">
+        <div><strong>7</strong><span>asosiy stage</span></div>
+        <div><strong>10+</strong><span>oylik yo‘l</span></div>
+        <div><strong>3</strong><span>portfolio loyiha</span></div>
+        <div><strong>A→D</strong><span>bilim darajasi</span></div>
+      </div>
+    </section>
+
+    <section class="intro-strip">
+      <p>ASOSIY STACK</p>
+      <div class="stack-ticker"><span>PYTHON</span><i></i><span>FASTAPI</span><i></i><span>POSTGRESQL</span><i></i><span>REDIS</span><i></i><span>DOCKER</span><i></i><span>AWS</span><i></i><span>LLM API</span></div>
+    </section>
+
+    <div class="content-shell">
+      <div class="content-head">
+        <div>
+          <p class="eyebrow">TO‘LIQ QO‘LLANMA</p>
+          <h2>Roadmap va resurslar</h2>
+        </div>
+        <div class="legend" aria-label="Bilim darajalari">
+          <span><b class="level-a"></b>A · Chuqur</span>
+          <span><b class="level-b"></b>B · Core</span>
+          <span><b class="level-c"></b>C · Yetarli</span>
+          <span><b class="level-d"></b>D · Bonus</span>
+        </div>
+      </div>
+      <div id="emptyState" class="empty-state" hidden>Bu so‘rov bo‘yicha natija topilmadi.</div>
+      <article id="markdownContent" class="markdown-content" aria-live="polite">
+        <div class="loader"><span></span><p>Roadmap yuklanmoqda…</p></div>
+      </article>
+    </div>
+  </main>
+
+  <button class="back-top" id="backTop" type="button" aria-label="Yuqoriga qaytish">↑</button>
+  <script src="app.js"></script>
+</body>
+</html>
