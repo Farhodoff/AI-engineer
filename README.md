@@ -134,6 +134,8 @@ Har bir mavzu o‘rganish chuqurligiga qarab to‘rt darajaga ajratilgan:
 - barcha 7 ta stage uchun tezkor navigatsiya;
 - texnologiya yoki mavzu bo‘yicha qidiruv;
 - dark va light rejim;
+- PWA sifatida kompyuter yoki telefonga o‘rnatish;
+- service worker orqali asosiy kontentdan offline foydalanish;
 - ko‘rilgan stage’larni eslab qoluvchi progress;
 - telefon, planshet va kompyuter uchun responsive dizayn;
 - video, sayt va kitoblar uchun saralangan URL resurslar;
@@ -168,11 +170,16 @@ Loyiha uchun `npm install` yoki build jarayoni talab qilinmaydi.
 AI-engineer/
 ├── README.md
 ├── ai.md
+├── scripts/
+│   └── generate-pwa-icons.js
 ├── dist/
 │   ├── index.html
 │   ├── styles.css
 │   ├── app.js
-│   └── content.md
+│   ├── content.md
+│   ├── manifest.webmanifest
+│   ├── sw.js
+│   └── icons/
 └── .openai/
     └── hosting.json
 ```

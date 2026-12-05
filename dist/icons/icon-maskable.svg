@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="1" stop-color="#102b42"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#65f5bf"/>
+      <stop offset="1" stop-color="#53a8ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="150" fill="#0c1929" stroke="#24445c" stroke-width="4"/>
+  <path d="M154 306 221 183h68l69 123h-58l-13-28h-66l-14 28Zm87-72h27l-14-28Z" fill="url(#line)"/>
+  <text x="256" y="350" text-anchor="middle" fill="#dffdf3" font-family="monospace" font-size="21" font-weight="700">AI ENGINEER</text>
+</svg>

@@ -41,8 +41,10 @@ button, input { font: inherit; }
 .search { width: min(360px, 38vw); height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--muted); }
 .search input { width: 100%; border: 0; outline: 0; color: var(--text); background: transparent; }
 .search kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font-family: "Space Mono", monospace; font-size: 12px; }
-.theme-button, .menu-button { height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--panel); cursor: pointer; }
+.theme-button, .menu-button, .install-button { height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--panel); cursor: pointer; }
 .theme-button { width: 42px; font-size: 20px; }
+.install-button { padding: 0 14px; color: #03130d; border-color: var(--accent); background: var(--accent); font: 700 11px "Space Mono", monospace; letter-spacing: .08em; }
+.install-button[hidden] { display: none; }
 .menu-button { display: none; padding: 0 14px; font-family: "Space Mono", monospace; font-size: 12px; }
 
 .sidebar { position: fixed; z-index: 40; left: 0; top: var(--topbar); bottom: 0; width: var(--sidebar); display: flex; flex-direction: column; padding: 28px 20px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px); overflow-y: auto; }
@@ -156,6 +158,7 @@ main { margin-left: var(--sidebar); padding-top: var(--topbar); }
   .search { width: min(240px, 52vw); }
   .search kbd { display: none; }
   .theme-button { display: none; }
+  .install-button { padding: 0 10px; }
   .hero { padding-left: 20px; padding-right: 20px; min-height: 720px; }
   .hero h1 { font-size: clamp(2.8rem, 15vw, 4rem); }
   .hero-actions { align-items: flex-start; flex-direction: column; gap: 13px; }

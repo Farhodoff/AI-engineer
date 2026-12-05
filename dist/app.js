@@ -156,3 +156,33 @@ if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 const backTop = document.querySelector('#backTop');
 window.addEventListener('scroll', () => backTop.classList.toggle('visible', scrollY > 700), { passive: true });
 backTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+
+let installPrompt = null;
+const installButton = document.querySelector('#installButton');
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+
+installButton.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installButton.hidden = true;
+});
+
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  installButton.hidden = true;
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => {
+      console.error('Service worker ro‘yxatdan o‘tmadi:', error);
+    });
+  });
+}
