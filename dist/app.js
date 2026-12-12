@@ -5,7 +5,7 @@ const sidebar = document.querySelector('#sidebar');
 const emptyState = document.querySelector('#emptyState');
 const visited = new Set(JSON.parse(localStorage.getItem('visitedStages') || '[]'));
 const params = new URLSearchParams(location.search);
-const readyTopics = new Set(['python-syntax']);
+const readyTopics = new Set(['python-syntax', 'python-collections']);
 const requestedTopic = params.get('topic');
 const topic = readyTopics.has(requestedTopic) ? requestedTopic : null;
 
