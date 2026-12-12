@@ -5,8 +5,9 @@ const sidebar = document.querySelector('#sidebar');
 const emptyState = document.querySelector('#emptyState');
 const visited = new Set(JSON.parse(localStorage.getItem('visitedStages') || '[]'));
 const params = new URLSearchParams(location.search);
-const topic = params.get('topic');
-let selectedTopic = topic || null;
+const readyTopics = new Set(['python-syntax']);
+const requestedTopic = params.get('topic');
+const topic = readyTopics.has(requestedTopic) ? requestedTopic : null;
 
 const escapeHtml = (value) => value.replace(/[&<>]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
 const slugify = (value) => value.toLowerCase().trim().replace(/[‘’']/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
@@ -125,22 +126,80 @@ function enhanceTopicLinks() {
 
     const originalLabel = link.innerHTML;
     const plainLabel = link.textContent.trim();
+    const topicUrl = new URL(link.href, location.href);
+    const topicSlug = topicUrl.searchParams.get('topic');
+    const isReady = readyTopics.has(topicSlug);
     const title = document.createElement('div');
     title.className = 'topic-card-copy';
-    title.innerHTML = `<strong>${originalLabel}</strong><span>Mavzu rejasi, tushuntirish, kod misollari va amaliy mashqlar</span>`;
+    title.innerHTML = `<strong>${originalLabel}</strong><span>${isReady ? 'Mavzu rejasi, tushuntirish, kod misollari va amaliy mashqlar' : 'Dars kontenti hali tayyorlanmagan'}</span>`;
 
     link.className = 'topic-view-button';
     link.setAttribute('aria-label', `${plainLabel} mavzusini ko‘rish`);
+    link.classList.toggle('is-pending', !isReady);
+    if (!isReady) {
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled', 'true');
+    } else {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        openTopicDrawer(topicSlug, plainLabel);
+      });
+    }
     link.innerHTML = `
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"></path>
         <circle cx="12" cy="12" r="2.75"></circle>
       </svg>
-      <span>Ko‘rish</span>`;
+      <span>${isReady ? 'Ko‘rish' : 'Tayyorlanmoqda'}</span>`;
 
     item.classList.add('topic-card');
     item.insertBefore(title, link);
   });
+}
+
+function ensureTopicDrawer() {
+  let drawer = document.querySelector('#topicDrawer');
+  if (drawer) return drawer;
+
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="topic-drawer-backdrop" id="topicDrawerBackdrop" hidden></div>
+    <aside class="topic-drawer" id="topicDrawer" aria-hidden="true" aria-label="Mavzu darsi">
+      <header class="topic-drawer-head">
+        <div><span class="topic-drawer-eye">◉</span><h2 id="topicDrawerTitle">Mavzu</h2></div>
+        <button id="topicDrawerClose" type="button" aria-label="Dars panelini yopish">×</button>
+      </header>
+      <div class="topic-drawer-progress"><span id="topicDrawerStatus">Dars rejasi</span><b>0%</b></div>
+      <div class="topic-drawer-body" id="topicDrawerBody"></div>
+    </aside>`);
+
+  drawer = document.querySelector('#topicDrawer');
+  const close = () => {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.querySelector('#topicDrawerBackdrop').hidden = true;
+    document.body.classList.remove('topic-drawer-open');
+  };
+  document.querySelector('#topicDrawerClose').addEventListener('click', close);
+  document.querySelector('#topicDrawerBackdrop').addEventListener('click', close);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+  return drawer;
+}
+
+function openTopicDrawer(topicSlug, title) {
+  if (!readyTopics.has(topicSlug)) return;
+  const drawer = ensureTopicDrawer();
+  const drawerBody = document.querySelector('#topicDrawerBody');
+  document.querySelector('#topicDrawerTitle').textContent = title;
+  drawerBody.innerHTML = '<div class="loader"><span></span><p>Dars yuklanmoqda…</p></div>';
+  document.querySelector('#topicDrawerBackdrop').hidden = false;
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('topic-drawer-open');
+
+  fetch(`topics/${topicSlug}.md`)
+    .then(response => { if (!response.ok) throw new Error('Dars topilmadi'); return response.text(); })
+    .then(markdown => { drawerBody.innerHTML = markdownToHtml(markdown); })
+    .catch(() => { drawerBody.innerHTML = '<p>Darsni yuklab bo‘lmadi. Sahifani yangilab ko‘ring.</p>'; });
 }
 
 function observeStages(stages) {
