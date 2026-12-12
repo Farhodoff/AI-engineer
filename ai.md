@@ -50,6 +50,7 @@ Eng maqbul asosiy stack:
 
 ## B — core
 
+- **DSA asoslari** — massiv/list, hash map/dict, set, stack, queue, ikki pointer, sliding window, binary search va rekursiya; vaqt va xotira murakkabligini `Big O` bilan tahlil qilish.
 - `venv`
 - `pip`
 - `pyproject.toml`
@@ -93,6 +94,9 @@ CLI Task Manager:
 
 ### HTTP va API
 
+- TCP/IP asoslari: IP, port, socket va client-server aloqa
+- DNS: domen nomi IP manzilga qanday aylanishi
+- TCP connection, TLS/HTTPS va HTTP request yo‘li
 - HTTP methodlar: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`
 - status code’lar
 - headers, cookies
@@ -116,7 +120,7 @@ CLI Task Manager:
 - background tasklar
 - OpenAPI/Swagger
 
-FastAPI Pydantic orqali ma’lumotlarni tekshiradi va Starlette asosida async backend imkoniyatlarini beradi. genui{"citation":{"refs":["turn780274408search0","turn780274408search9"]}}
+FastAPI Pydantic orqali ma’lumotlarni tekshiradi va Starlette asosida async backend imkoniyatlarini beradi.
 
 ### PostgreSQL va SQL
 
@@ -177,7 +181,7 @@ HTTPX
 
 ### Stage yakunidagi loyiha
 
-Production darajasiga yaqin REST API:
+Auth + CRUD REST API:
 
 - registration/login;
 - JWT authentication;
@@ -207,9 +211,11 @@ Production darajasiga yaqin REST API:
 - API security
 - deployment jarayoni
 
-Docker yordamida ilova va uning dependency’larini izolyatsiyalangan container sifatida ishga tushirish mumkin. genui{"citation":{"refs":["turn780274408search1","turn780274408search2"]}}
+Docker yordamida ilova va uning dependency’larini izolyatsiyalangan container sifatida ishga tushirish mumkin.
 
 ## B — core
+
+- **System design asoslari** — cache, queue, load balancing, horizontal scaling, database replication va bottlenecklarni aniqlash.
 
 ### Redis
 
@@ -321,6 +327,16 @@ Backend-focused AI Engineer uchun:
 - modelni noldan o‘qitish — ko‘pincha shart emas;
 - modelni backendga integratsiya qilish — chuqur talab qilinadi.
 
+### Stage yakunidagi loyiha
+
+Predictive Model API:
+
+1. foydalanuvchi CSV fayl yuklaydi;
+2. Pandas bilan ma’lumot tozalanadi va train/test qismlarga bo‘linadi;
+3. scikit-learn modeli o‘qitilib, versiyasi saqlanadi;
+4. `/predict` endpoint yangi ma’lumot uchun bashorat qaytaradi;
+5. precision, recall va F1 hisoboti API hamda README’da ko‘rsatiladi.
+
 ---
 
 # Stage 5 — LLM Engineering
@@ -365,7 +381,17 @@ Bu eng muhim AI bosqichidir.
 - logging
 - usage va cost tracking
 
-Hozirgi LLM API’larda structured output, tool calling, embeddings, agentlar va eval tizimlari asosiy production imkoniyatlar hisoblanadi. genui{"citation":{"ref":"turn780274408search27"}}
+### AI agentlar
+
+- framework’siz agent loop yozish
+- model qarori → tool chaqiruvi → tool natijasi → keyingi qaror oqimi
+- tool chaining va tool xatolarini boshqarish
+- short-term state va persistent state
+- maksimal qadam va token/xarajat limiti
+- timeout, retry, fallback va loopdan xavfsiz chiqish
+- human-in-the-loop: xavfli amal oldidan odam tasdig‘i
+
+Hozirgi LLM API’larda structured output, tool calling, embeddings, agentlar va eval tizimlari asosiy production imkoniyatlar hisoblanadi.
 
 ## B — core
 
@@ -378,6 +404,9 @@ Hozirgi LLM API’larda structured output, tool calling, embeddings, agentlar va
 - guardrail
 - output parser
 - semantic caching
+- prompt caching
+- token optimizatsiyasi: promptni qisqartirish, kontekstni tanlash va model routing
+- **Model Context Protocol (MCP)** — server, client, tools, resources va prompts tushunchalari
 
 ## C — bilish yetarli
 
@@ -385,7 +414,6 @@ Hozirgi LLM API’larda structured output, tool calling, embeddings, agentlar va
 - local LLM
 - Ollama
 - model routing
-- Model Context Protocol
 - multimodal model
 - speech-to-text
 
@@ -401,6 +429,17 @@ Hozirgi LLM API’larda structured output, tool calling, embeddings, agentlar va
 ### Muhim tavsiya
 
 Avval LLM API’ni framework’siz, oddiy Python bilan o‘rganing. Keyin LangChain yoki LlamaIndex ishlating. Framework ichida nima bo‘layotganini tushunmasdan faqat chain yig‘ish yetarli emas.
+
+### Stage yakunidagi loyiha
+
+Receipt-to-JSON API:
+
+1. chek rasmi yoki matnini qabul qiladi;
+2. LLM structured output orqali mahsulot, soni, narxi va jami summani ajratadi;
+3. natija Pydantic schema bilan tekshiriladi;
+4. hisoblangan jami chekdagi jami bilan solishtiriladi;
+5. noto‘g‘ri JSON yoki vaqtinchalik API xatosida cheklangan retry ishlaydi;
+6. validatsiyadan o‘tmagan natija foydalanuvchiga ishonchli xato sifatida qaytariladi.
 
 ---
 
@@ -420,6 +459,8 @@ Avval LLM API’ni framework’siz, oddiy Python bilan o‘rganing. Keyin LangCh
 - citation/source qaytarish
 - hallucinationni kamaytirish
 - retrieval evaluation
+- retrieval eval metrikalari: `recall@k`, `precision@k` va `MRR`
+- golden savol–hujjat datasetini yaratish
 
 RAG oqimi:
 
@@ -504,6 +545,10 @@ Ko‘pchilik aynan shu bosqichni tashlab ketadi. Lekin production AI Engineer’
 - latency monitoring
 - model va prompt versioning
 - user feedback
+- **LLM-as-judge** — rubric, reference answer va qat’iy structured score orqali javob sifatini boshqa LLM bilan baholash
+- judge bias, position bias va inson bahosi bilan kalibratsiya
+- **PII himoyasi** — email, telefon, pasport va boshqa maxfiy ma’lumotni aniqlash hamda maskalash
+- loglarni tozalash: prompt, token, header va secretlarni raw holatda yozmaslik
 
 ## B — core
 
@@ -534,7 +579,7 @@ Ko‘pchilik aynan shu bosqichni tashlab ketadi. Lekin production AI Engineer’
 
 ### Stage yakunidagi loyiha
 
-Oldingi RAG loyihasiga:
+Observability qatlami — oldingi AI Knowledge Base loyihasiga:
 
 - tracing;
 - token cost tracking;
@@ -602,7 +647,7 @@ Jami: **taxminan 7–10 oy**. Agar Python va backendni allaqachon bilsangiz, **4
 
 # Ishga kirish uchun minimal portfolio
 
-Quyidagi uchta loyiha portfolio uchun alohida yo‘nalish sifatida tuzilgan. Har bir nomni bosib, loyiha arxitekturasi, bosqichlari va stack yo‘riqnomasini ko‘ring.
+Quyidagi **5 ta loyiha** portfolio uchun alohida yo‘nalish sifatida tuzilgan. Har bir nomni bosib, loyiha arxitekturasi, bosqichlari va stack yo‘riqnomasini ko‘ring.
 
 1. [**Smart Resume & Job Matcher API — Junior / Poydevor**](./?project=resume-matcher)
    - Streaming, Structured Output, FastAPI, Pydantic va PDF parsing.
@@ -621,15 +666,24 @@ Quyidagi uchta loyiha portfolio uchun alohida yo‘nalish sifatida tuzilgan. Har
 
 Har bir loyihada quyidagilar bo‘lishi kerak:
 
-- yaxshi `README`;
-- architecture izohi;
-- Docker bilan ishga tushirish;
-- testlar;
-- API documentation;
-- database migration;
-- error handling;
-- logging;
-- deploy qilingan demo.
+- `README`: muammo, yechim, API contract va arxitektura sxemasi;
+- bitta `docker compose up` buyrug‘i bilan ishga tushirish;
+- `.env.example`; haqiqiy secret va API key GitHub’ga qo‘yilmaydi;
+- unit, integration va security testlar;
+- eval natijasi aniq raqam bilan;
+- database migration, error handling va structured logging;
+- 1 daqiqalik demo video yoki GIF;
+- jonli demo havolasi.
+
+### Portfolio qurish tartibi
+
+Intervyuga eng tez tayyorlanish uchun:
+
+1. **Smart Resume & Job Matcher API**;
+2. **Multi-Tenant Hybrid RAG**;
+3. **Live Code & PR Security Auditor**;
+4. tajriba ortgach **Autonomous AI Pipeline**;
+5. so‘ng **Log-to-Patch Incident Engine**.
 
 Eng katta e’tiborni **Python, FastAPI, PostgreSQL, async, Docker, LLM API, RAG, testing va system design**ga qarating. LangChain, Kubernetes va fine-tuningni esa fundamental bilimlardan keyin o‘rganing.
 
@@ -638,6 +692,107 @@ Eng katta e’tiborni **Python, FastAPI, PostgreSQL, async, Docker, LLM API, RAG
 # O‘rganish uchun resurslar
 
 Quyidagi resurslarni yuqoridagi stage tartibida o‘rganish tavsiya qilinadi. Hammasini birdan ko‘rish shart emas: har bir bosqichda bitta asosiy kurs, rasmiy dokumentatsiya va amaliy loyiha yetarli.
+
+> **Qoida:** har stage’da avval ⭐ **Asosiy** manbani tugating. Qolgan manbalarni faqat loyiha davomida kerak bo‘lganida oching. Vaqtlar dokumentatsiyani o‘qish va kichik misollarni bajarish uchun taxminiy hisoblangan.
+
+## Stage 1 — tanlangan manbalar
+
+| Texnologiya | Manba | Avval nimani o‘qish | Rol | Vaqt |
+|---|---|---|---|---:|
+| Python | [Rasmiy Python Tutorial](https://docs.python.org/3/tutorial/) | 3–9-boblar | ⭐ Asosiy | 12 soat |
+| Git | [Pro Git](https://git-scm.com/book/en/v2) | 1–3-boblar: asoslar va branch | Qo‘shimcha | 8 soat |
+| Linux/terminal | [Linux Journey](https://linuxjourney.com/) | Command Line, Permissions, Processes | Qo‘shimcha | 6 soat |
+| uv | [uv Documentation](https://docs.astral.sh/uv/) | Getting started, Projects | Qo‘shimcha | 3 soat |
+| pytest | [pytest Documentation](https://docs.pytest.org/en/stable/) | Get Started, fixtures, parametrization | Qo‘shimcha | 5 soat |
+| DSA | [NeetCode Roadmap](https://neetcode.io/roadmap) | Arrays & Hashing, Two Pointers | Qo‘shimcha | 15 soat |
+
+## Stage 2 — tanlangan manbalar
+
+| Texnologiya | Manba | Avval nimani o‘qish | Rol | Vaqt |
+|---|---|---|---|---:|
+| FastAPI | [FastAPI Documentation](https://fastapi.tiangolo.com/) | Tutorial — User Guide boshidan oxirigacha | ⭐ Asosiy | 18 soat |
+| HTTP | [MDN HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP) | Overview, Methods, Status codes, Headers | Qo‘shimcha | 5 soat |
+| Pydantic | [Pydantic Documentation](https://docs.pydantic.dev/latest/) | Models, Fields, Validators, Serialization | Qo‘shimcha | 5 soat |
+| SQL | [SQLBolt](https://sqlbolt.com/) | Barcha interaktiv darslar | Qo‘shimcha | 8 soat |
+| PostgreSQL | [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) | Tutorial bo‘limi | Qo‘shimcha | 8 soat |
+| SQLAlchemy | [Unified Tutorial](https://docs.sqlalchemy.org/en/20/tutorial/) | Engine, transactions, metadata, ORM | Qo‘shimcha | 10 soat |
+| Alembic | [Alembic Tutorial](https://alembic.sqlalchemy.org/en/latest/tutorial.html) | Migration environment va autogenerate | Qo‘shimcha | 4 soat |
+| HTTPX | [HTTPX Documentation](https://www.python-httpx.org/) | QuickStart, Async Support | Qo‘shimcha | 3 soat |
+| JWT | [JWT Introduction](https://jwt.io/introduction) | Token tuzilishi va signature | Qo‘shimcha | 2 soat |
+| OAuth 2.0 | [OAuth 2.0](https://oauth.net/2/) | Roles, grant va token tushunchalari | Qo‘shimcha | 4 soat |
+| Django/DRF | [Django](https://docs.djangoproject.com/) va [DRF](https://www.django-rest-framework.org/) | Tutorial | Ixtiyoriy | 12 soat |
+
+## Stage 3 — tanlangan manbalar
+
+| Texnologiya | Manba | Avval nimani o‘qish | Rol | Vaqt |
+|---|---|---|---|---:|
+| Docker | [Docker Get Started](https://docs.docker.com/get-started/) | Get Started, keyin Compose | ⭐ Asosiy | 10 soat |
+| Redis | [Redis Documentation](https://redis.io/docs/latest/) | Data types, caching va TTL | Qo‘shimcha | 5 soat |
+| Celery | [Celery Documentation](https://docs.celeryq.dev/en/stable/) | First Steps with Celery | Qo‘shimcha | 5 soat |
+| GitHub Actions | [GitHub Actions](https://docs.github.com/en/actions) | Quickstart, workflow syntax | Qo‘shimcha | 5 soat |
+| AWS | [AWS Documentation](https://docs.aws.amazon.com/) | EC2, S3 va RDS Getting Started | Qo‘shimcha | 15 soat |
+| Nginx | [Nginx Documentation](https://nginx.org/en/docs/) | Beginner’s Guide | Qo‘shimcha | 4 soat |
+| API Security | [OWASP API Security](https://owasp.org/API-Security/) | Top 10 risklarning barchasi | Qo‘shimcha | 6 soat |
+
+## Stage 4 — tanlangan manbalar
+
+| Texnologiya | Manba | Avval nimani o‘qish | Rol | Vaqt |
+|---|---|---|---|---:|
+| scikit-learn | [User Guide](https://scikit-learn.org/stable/user_guide.html) | Supervised learning va model evaluation | ⭐ Asosiy | 15 soat |
+| NumPy | [NumPy User Guide](https://numpy.org/doc/stable/user/) | Absolute Basics for Beginners | Qo‘shimcha | 5 soat |
+| Pandas | [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html) | Sahifani kod bilan to‘liq bajarish | Qo‘shimcha | 4 soat |
+| Jupyter | [Jupyter Documentation](https://docs.jupyter.org/en/latest/) | Notebook asoslari | Qo‘shimcha | 2 soat |
+| PyTorch | [PyTorch Tutorials](https://pytorch.org/tutorials/) | Learn the Basics | Qo‘shimcha | 10 soat |
+
+## Stage 5 — tanlangan manbalar
+
+| Texnologiya | Manba | Avval nimani o‘qish | Rol | Vaqt |
+|---|---|---|---|---:|
+| OpenAI API | [OpenAI API Documentation](https://platform.openai.com/docs/) | Text generation, structured outputs va function calling | ⭐ Asosiy | 10 soat |
+| Claude API | [Claude Documentation](https://docs.claude.com/) | Messages API, tool use va structured output | Qo‘shimcha | 8 soat |
+| Hugging Face | [Hugging Face Learn](https://huggingface.co/learn) | LLM Course | Qo‘shimcha | 15 soat |
+| LangChain/LangGraph | [LangChain Documentation](https://docs.langchain.com/) | Quickstart va LangGraph asoslari | Qo‘shimcha | 8 soat |
+| LlamaIndex | [LlamaIndex Documentation](https://docs.llamaindex.ai/) | Starter Tutorial | Qo‘shimcha | 5 soat |
+| Ollama | [Ollama](https://ollama.com/) | Download va Quickstart | Qo‘shimcha | 3 soat |
+| MCP | [Model Context Protocol](https://modelcontextprotocol.io/) | Introduction, Quickstart, server va client | Qo‘shimcha | 6 soat |
+
+## Stage 6 — tanlangan manbalar
+
+| Texnologiya | Manba | Avval nimani o‘qish | Rol | Vaqt |
+|---|---|---|---|---:|
+| pgvector | [pgvector README](https://github.com/pgvector/pgvector) | O‘rnatish, query va indekslar | ⭐ Asosiy | 6 soat |
+| Qdrant | [Qdrant Documentation](https://qdrant.tech/documentation/) | Quickstart | Qo‘shimcha | 4 soat |
+| Pinecone | [Pinecone Documentation](https://docs.pinecone.io/) | Quickstart | Qo‘shimcha | 4 soat |
+| Weaviate | [Weaviate Documentation](https://weaviate.io/developers/weaviate) | Quickstart | Qo‘shimcha | 4 soat |
+| RAG usullari | [RAG Techniques](https://github.com/NirDiamant/RAG_Techniques) | Boshlang‘ich notebooklar | Qo‘shimcha | 10 soat |
+| Retrieval evals | [Ragas Documentation](https://docs.ragas.io/) | Retrieval metrics va test dataset | Qo‘shimcha | 6 soat |
+
+## Stage 7 — tanlangan manbalar
+
+| Texnologiya | Manba | Avval nimani o‘qish | Rol | Vaqt |
+|---|---|---|---|---:|
+| OWASP LLM Top 10 | [OWASP GenAI Security](https://genai.owasp.org/llm-top-10/) | Barcha 10 ta risk | ⭐ Asosiy | 7 soat |
+| Ragas | [Ragas Documentation](https://docs.ragas.io/) | Getting Started va metrics | Qo‘shimcha | 5 soat |
+| promptfoo | [promptfoo Documentation](https://www.promptfoo.dev/docs/) | Getting Started va assertions | Qo‘shimcha | 5 soat |
+| Langfuse | [Langfuse Documentation](https://langfuse.com/docs) | Tracing Quickstart | Qo‘shimcha | 5 soat |
+| OpenTelemetry | [OpenTelemetry Documentation](https://opentelemetry.io/docs/) | Python Getting Started | Qo‘shimcha | 6 soat |
+| Sentry | [Sentry for Python](https://docs.sentry.io/platforms/python/) | FastAPI integratsiyasi | Qo‘shimcha | 3 soat |
+| Prometheus | [Prometheus Documentation](https://prometheus.io/docs/) | Getting Started | Qo‘shimcha | 4 soat |
+| Grafana | [Grafana Documentation](https://grafana.com/docs/) | Getting Started | Qo‘shimcha | 4 soat |
+
+## Bonus — keyinroq
+
+| Texnologiya | Manba | Qachon o‘rganish | Vaqt |
+|---|---|---|---:|
+| TypeScript | [TypeScript Documentation](https://www.typescriptlang.org/docs/) | Backend va AI poydevoridan keyin | 12 soat |
+| Kubernetes | [Kubernetes Tutorials](https://kubernetes.io/docs/tutorials/) | Docker va deployment mustahkam bo‘lgach | 15 soat |
+| Terraform | [Terraform Tutorials](https://developer.hashicorp.com/terraform/tutorials) | AWS resurslarini qo‘lda yarata olgach | 12 soat |
+
+---
+
+# Qo‘shimcha kurslar va kitoblar
+
+Quyidagi resurslar majburiy emas. Tanlangan asosiy manba va stage loyihasini tugatgandan keyingina foydalaning.
 
 ## Stage 1 — Python, Git va dasturlash asoslari
 
