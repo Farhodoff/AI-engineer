@@ -29,18 +29,21 @@ Eng maqbul asosiy stack:
 
 ## A — chuqur bilish shart
 
-- Python sintaksisi
-- `list`, `dict`, `set`, `tuple`
-- function, scope, argumentlar
-- OOP: class, inheritance, composition
-- exception handling
-- modules va packages
-- file va JSON bilan ishlash
-- type hints
-- iterator, generator
-- decorator
-- context manager
-- `async/await`
+- [Python sintaksisi](./topic.html?topic=python-syntax)
+- [`list`, `dict`, `set`, `tuple`](./topic.html?topic=python-collections)
+- [function, scope, argumentlar](./topic.html?topic=python-functions)
+- [OOP: class, inheritance, composition](./topic.html?topic=python-oop)
+- [exception handling](./topic.html?topic=python-exceptions)
+- [modules va packages](./topic.html?topic=python-modules-packages)
+- [file va JSON bilan ishlash](./topic.html?topic=python-files-json)
+- [type hints](./topic.html?topic=python-type-hints)
+- [iterator, generator](./topic.html?topic=python-iterators-generators)
+- [decorator](./topic.html?topic=python-decorators)
+- [context manager](./topic.html?topic=python-context-managers)
+- **CPU-bound va I/O-bound** — vaqt asosan hisoblashga ketadimi yoki tarmoq, disk va ma’lumotlar bazasidan javob kutishgami?
+- **Concurrency va parallelism** — bir nechta vazifani navbatlab yuritish va bir vaqtda bajarish farqi.
+- **AsyncIO** — `async def` va `await` bilan coroutine yozish, event loop vazifalarni qanday boshqarishini tushunish, `asyncio.create_task()` bilan task rejalashtirish va `asyncio.gather()` bilan natijalarni kutish.
+- **Blocking va non-blocking I/O** — sinxron chaqiruv event loop’ni to‘sib qo‘yishi mumkin. Async HTTP so‘rovlari va async ma’lumotlar bazasi drayveri bilan I/O kutayotgan paytda boshqa task’lar ishlashda davom etadi.
 - clean code
 - Git va GitHub
 - terminal/Linux asoslari
@@ -60,10 +63,11 @@ Eng maqbul asosiy stack:
 
 ## C — bilish yetarli
 
-- threading va multiprocessing farqi
-- Python memory management
-- packaging
-- profiling asoslari
+- **GIL (Global Interpreter Lock)** — GIL yoqilgan CPython’da bir interpreter ichida bir vaqtda faqat bitta thread Python baytkodini bajaradi.
+- **Threading va multiprocessing** — bloklovchi I/O bilan ishlashda `threading`, CPU-heavy Python hisoblarini bir nechta yadroga taqsimlashda `multiprocessing` qachon mos kelishini bilish.
+- **Python memory management** — obyektlarga havolalar, CPython’da reference counting va siklik havolalarni garbage collector orqali tozalash.
+- **Profiling va benchmarking** — `cProfile` bilan vaqt qayerga ketayotganini aniqlash, `timeit` bilan kichik kod bo‘laklarini bir xil sharoitda takroriy o‘lchash.
+- **Packaging** — loyiha metama’lumotlari va bog‘liqliklarini belgilash, `wheel` va `sdist` yaratish, tayyor paketni toza virtual muhitda o‘rnatib tekshirish.
 
 ## D — bilsa yaxshi
 
@@ -598,16 +602,22 @@ Jami: **taxminan 7–10 oy**. Agar Python va backendni allaqachon bilsangiz, **4
 
 # Ishga kirish uchun minimal portfolio
 
-Kamida quyidagi uchta loyiha bo‘lsin:
+Quyidagi uchta loyiha portfolio uchun alohida yo‘nalish sifatida tuzilgan. Har bir nomni bosib, loyiha arxitekturasi, bosqichlari va stack yo‘riqnomasini ko‘ring.
 
-1. **Production REST API**
-   - FastAPI, PostgreSQL, Redis, JWT, tests, Docker.
+1. [**Smart Resume & Job Matcher API — Junior / Poydevor**](./?project=resume-matcher)
+   - Streaming, Structured Output, FastAPI, Pydantic va PDF parsing.
 
-2. **RAG Knowledge Base**
-   - file upload, pgvector, citations, streaming, permissions.
+2. [**Multi-Tenant Hybrid RAG — Middle**](./?project=hybrid-rag)
+   - pgvector, Full-Text Search, reranking, permission-aware filtering va citations.
 
-3. **AI Agent Backend**
-   - tool calling, structured output, background jobs, tracing, evals.
+3. [**Autonomous AI Pipeline — Senior / Production**](./?project=autonomous-pipeline)
+   - end-to-end tracing, automated evals, feedback loop, alerting va CI/CD.
+
+4. [**Live Code & PR Security Auditor — Junior+**](./?project=pr-security-auditor)
+   - GitHub Webhook, SSE streaming, Structured Output, token va xarajat nazorati.
+
+5. [**Log-to-Patch Incident Engine — Junior+**](./?project=log-to-patch)
+   - webhook-driven incident triage, log deduplication, root cause va Git Patch.
 
 Har bir loyihada quyidagilar bo‘lishi kerak:
 

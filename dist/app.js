@@ -4,13 +4,19 @@ const stageNav = document.querySelector('#stageNav');
 const sidebar = document.querySelector('#sidebar');
 const emptyState = document.querySelector('#emptyState');
 const visited = new Set(JSON.parse(localStorage.getItem('visitedStages') || '[]'));
+const params = new URLSearchParams(location.search);
+const topic = params.get('topic');
+let selectedTopic = topic || null;
 
 const escapeHtml = (value) => value.replace(/[&<>]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[char]));
 const slugify = (value) => value.toLowerCase().trim().replace(/[‘’']/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 const inline = (value) => escapeHtml(value)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-  .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, href) => {
+    const external = /^https?:\/\//.test(href);
+    return `<a href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
+  })
   .replace(/genui[^]+/g, '');
 
 function markdownToHtml(markdown) {
@@ -32,7 +38,15 @@ function markdownToHtml(markdown) {
       if (!code) { code = true; codeLang = line.slice(3).trim(); codeBuffer = []; }
       else {
         const value = escapeHtml(codeBuffer.join('\n'));
-        html += codeLang === 'mermaid' ? `<pre class="mermaid-fallback">${value}</pre>` : `<pre><code>${value}</code></pre>`;
+        const isTree = codeBuffer.some(line => /[├└]──/.test(line));
+        if (isTree) {
+          const nodes = codeBuffer.filter(line => line.trim()).map((line, index) => {
+            const depth = Math.max(0, (line.match(/│/g) || []).length + Math.floor((line.match(/^\s*/)?.[0].length || 0) / 4));
+            const label = line.replace(/[├└│─]+/g, '').trim();
+            return `<span class="tree-node tree-depth-${Math.min(depth, 4)} ${index === 0 ? 'tree-root' : ''}">${inline(label)}</span>`;
+          }).join('');
+          html += `<div class="tree-map" role="img" aria-label="${escapeHtml(codeBuffer[0].trim())} mind map">${nodes}</div>`;
+        } else html += codeLang === 'mermaid' ? `<pre class="mermaid-fallback">${value}</pre>` : `<pre><code>${value}</code></pre>`;
         code = false;
       }
       continue;
@@ -99,8 +113,34 @@ function enhanceContent() {
   });
   const resources = content.querySelector('#o‘rganish-uchun-resurslar') || content.querySelector('#organish-uchun-resurslar');
   if (resources) resources.querySelectorAll('ul').forEach(list => list.classList.add('resource-grid'));
+  enhanceTopicLinks();
   observeStages(stages);
   updateProgress();
+}
+
+function enhanceTopicLinks() {
+  content.querySelectorAll('a[href*="topic.html?topic="]').forEach(link => {
+    const item = link.closest('li');
+    if (!item || item.classList.contains('topic-card')) return;
+
+    const originalLabel = link.innerHTML;
+    const plainLabel = link.textContent.trim();
+    const title = document.createElement('div');
+    title.className = 'topic-card-copy';
+    title.innerHTML = `<strong>${originalLabel}</strong><span>Mavzu rejasi, tushuntirish, kod misollari va amaliy mashqlar</span>`;
+
+    link.className = 'topic-view-button';
+    link.setAttribute('aria-label', `${plainLabel} mavzusini ko‘rish`);
+    link.innerHTML = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"></path>
+        <circle cx="12" cy="12" r="2.75"></circle>
+      </svg>
+      <span>Ko‘rish</span>`;
+
+    item.classList.add('topic-card');
+    item.insertBefore(title, link);
+  });
 }
 
 function observeStages(stages) {
@@ -135,9 +175,21 @@ function filterContent(query) {
   emptyState.hidden = visible > 0;
 }
 
-fetch('content.md')
+const project = params.get('project');
+const contentUrl = project ? `projects/${project}.md` : topic ? `topics/${topic}.md` : 'content.md';
+fetch(contentUrl)
   .then(response => { if (!response.ok) throw new Error('Content yuklanmadi'); return response.text(); })
-  .then(markdown => { content.innerHTML = markdownToHtml(markdown); enhanceContent(); })
+  .then(markdown => {
+    content.innerHTML = markdownToHtml(markdown);
+    if (project || topic) {
+      document.querySelector('.hero')?.remove();
+      document.querySelector('.intro-strip')?.remove();
+      document.querySelector('.content-head h2').textContent = project ? 'Portfolio loyiha yo‘riqnomasi' : 'Mavzu mind map va yo‘riqnomasi';
+      if (topic) document.querySelector('.content-head')?.insertAdjacentHTML('beforeend', '<button class="topic-back" type="button">← Orqaga</button>');
+      document.querySelector('.topic-back')?.addEventListener('click', () => { location.href = './'; });
+    }
+    enhanceContent();
+  })
   .catch(() => { content.innerHTML = '<section><h1>Kontentni yuklab bo‘lmadi</h1><p>Sahifani qayta yuklab ko‘ring.</p></section>'; });
 
 searchInput.addEventListener('input', event => filterContent(event.target.value));

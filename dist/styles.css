@@ -112,6 +112,14 @@ main { margin-left: var(--sidebar); padding-top: var(--topbar); }
 .markdown-content li::marker { color: var(--accent); }
 .markdown-content code { padding: 2px 6px; border-radius: 5px; background: var(--panel-2); color: var(--accent); font-family: "Space Mono", monospace; font-size: .88em; }
 .markdown-content pre { padding: 20px; border: 1px solid var(--line); border-radius: 10px; overflow: auto; background: #050d17; color: #bfe9dc; }
+.tree-map { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 14px; padding: 28px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 16px; background: radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 35%), #050d17; overflow-x: auto; }
+.tree-node { position: relative; display: flex; align-items: center; min-height: 42px; padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 999px; color: var(--text); background: color-mix(in srgb, var(--panel-2) 85%, transparent); font: 600 12px/1.25 "Space Mono", monospace; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 12%, transparent); }
+.tree-node::before { content: ""; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); flex: 0 0 auto; }
+.tree-root { grid-column: 1; grid-row: 1 / span 8; align-self: center; justify-self: center; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--panel)); font-size: 14px; }
+.tree-depth-1 { grid-column: 2; }
+.tree-depth-2 { grid-column: 3; }
+.tree-depth-3, .tree-depth-4 { grid-column: 4 / span 2; }
+.tree-depth-1::after, .tree-depth-2::after { content: ""; position: absolute; left: -15px; width: 15px; border-top: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); }
 .markdown-content pre code { padding: 0; background: none; color: inherit; }
 .markdown-content blockquote { margin: 22px 0; padding: 18px 22px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
 .markdown-content blockquote p { margin: 0; color: var(--text); }
@@ -128,6 +136,39 @@ main { margin-left: var(--sidebar); padding-top: var(--topbar); }
 .resource-grid a { font-weight: 700; }
 .search-hidden { display: none !important; }
 .empty-state { padding: 40px; border: 1px dashed var(--line); border-radius: 15px; color: var(--muted); text-align: center; }
+.topic-back { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--panel-2); color: var(--text); cursor: pointer; font: 700 12px "Space Mono", monospace; }
+.topic-back:hover { border-color: var(--accent); color: var(--accent); }
+
+.markdown-content ul:has(.topic-card) { display: grid; gap: 10px; padding: 0; list-style: none; }
+.topic-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  min-height: 72px; margin: 0; padding: 14px 14px 14px 18px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: linear-gradient(135deg, var(--panel), var(--panel-2));
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.topic-card::before { display: none; }
+.topic-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 14px 32px rgba(0, 0, 0, .16); }
+.topic-card-copy { display: grid; gap: 5px; min-width: 0; }
+.topic-card-copy strong { color: var(--text); font-size: 15px; line-height: 1.35; }
+.topic-card-copy strong code { color: var(--accent); }
+.topic-card-copy > span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.topic-view-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  flex: 0 0 auto; min-width: 104px; min-height: 42px; padding: 9px 13px;
+  border: 1px solid var(--accent); border-radius: 10px;
+  background: transparent; color: var(--accent);
+  font: 700 12px/1 "Space Mono", monospace; text-decoration: none;
+}
+.topic-view-button:hover { background: var(--accent); color: var(--bg); }
+.topic-view-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+@media (max-width: 560px) {
+  .topic-card { align-items: flex-start; padding: 14px; }
+  .topic-card-copy > span { display: none; }
+  .topic-view-button { min-width: 44px; padding: 9px; }
+  .topic-view-button span { display: none; }
+}
 .loader { display: grid; place-items: center; padding: 80px; color: var(--muted); }
 .loader span { width: 28px; height: 28px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 .back-top { position: fixed; right: 22px; bottom: 22px; z-index: 35; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--accent); cursor: pointer; opacity: 0; transform: translateY(12px); pointer-events: none; transition: .2s ease; }
