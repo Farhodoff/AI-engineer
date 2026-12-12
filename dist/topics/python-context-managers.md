@@ -1,86 +1,205 @@
 # Context manager
 
-Context manager — resursni ishlatishdan oldin tayyorlab, ish tugagach avtomatik tozalaydigan Python usuli. Eng mashhur ko‘rinishi `with` statement’idir.
+Context manager resursni olish va har qanday natijada to‘g‘ri bo‘shatishni kafolatlaydi. Fayl, database transaction, lock va vaqtinchalik resurslarda qo‘llanadi.
 
-## Mind map
+## Dars maqsadi
 
-```text
-Context manager
-├── Maqsad
-│   ├── resursni ochish
-│   ├── kodni bajarish
-│   └── resursni yopish
-├── with statement
-│   ├── __enter__()
-│   ├── with ichidagi kod
-│   └── __exit__()
-└── Ishlatilish joyi
-    ├── file
-    ├── database connection
-    ├── lock
-    └── temporary resource
-```
+`with` protokoli, class/function context manager, exception flow, nested va async context manager yaratishni o‘zlashtirish.
 
-## File bilan misol
+## Nimani o‘rganasiz?
 
-```python
-with open("notes.txt", "r", encoding="utf-8") as file:
-    text = file.read()
+### 1. Resurs lifecycle
 
-# block tugagach file avtomatik yopiladi
-```
+- Acquire, use va release.
+- Cleanup unutish oqibatlari.
+- Exception bo‘lsa ham release.
+- Deterministic cleanup.
 
-`with` ishlatilmasa file’ni qo‘lda yopish kerak bo‘ladi. Context manager bu cleanup ishini ishonchli bajaradi.
+### 2. `with` sintaksisi
 
-## Class orqali yaratish
+- Context expression.
+- `as` orqali resource olish.
+- Block tugaganda cleanup.
+- Bir nechta context manager.
 
-```python
-class Connection:
-    def __enter__(self):
-        print("Connection ochildi")
-        return self
+### 3. Context manager protokoli
 
-    def __exit__(self, exc_type, exc_value, traceback):
-        print("Connection yopildi")
+- `__enter__()`.
+- `__exit__()`.
+- Return qilingan resource.
+- Exception ma’lumotlari.
 
-with Connection() as connection:
-    print("Query bajarildi")
-```
+### 4. Class-based manager
 
-- `__enter__` — context boshlanganda ishlaydi.
-- `__exit__` — context tugaganda, hatto exception bo‘lsa ham ishlaydi.
+- State saqlash.
+- Resursni enter’da ochish.
+- Exit’da yopish.
+- Manager’ni qayta ishlatish masalasi.
 
-## `contextmanager` decorator
+### 5. Exception suppression
 
-Oddiy context manager’ni `contextlib` orqali ham yozish mumkin.
+- `__exit__` True qaytarsa xato yutilishi.
+- Default False/None.
+- Faqat aniq va xavfsiz xatoni suppress qilish.
+- Xatoni yashirmaslik.
+
+### 6. `contextlib.contextmanager`
+
+- Generator asosidagi manager.
+- `yield`gacha setup.
+- `yield`dan keyin cleanup.
+- `try/finally` majburiyligi.
+
+### 7. Fayl context manager
+
+- `open()` tayyor manager ekanligi.
+- Faylning avtomatik yopilishi.
+- Bir nechta fayl bilan ishlash.
+- Encoding va exception.
+
+### 8. Database transaction
+
+- Connection/session lifecycle.
+- Success’da commit.
+- Exception’da rollback.
+- Finally’da close.
+
+### 9. Lock
+
+- Thread lock context manager.
+- Acquire/release.
+- Deadlock xavfi.
+- Critical section’ni kichik tutish.
+
+### 10. Vaqtinchalik resurs
+
+- `tempfile`.
+- Temporary directory.
+- Test cleanup.
+- Platform farqlari.
+
+### 11. `ExitStack`
+
+- Dinamik miqdordagi context manager.
+- Callback registration.
+- Qisman setup bo‘lsa rollback.
+- Murakkab resource orchestration.
+
+### 12. Async context manager
+
+- `async with`.
+- `__aenter__`, `__aexit__`.
+- `asynccontextmanager`.
+- HTTP client va async DB session.
+
+### 13. Context manager design
+
+- Bitta aniq resource.
+- Idempotent cleanup.
+- Enter’da yarim xato holati.
+- Cleanup xatosini boshqarish.
+
+### 14. Testlash
+
+- Enter/exit chaqirilishi.
+- Xato holatida cleanup.
+- Commit va rollback flow.
+- Resource leak testi.
+
+## O‘rganish ketma-ketligi
+
+- [ ] Resource lifecycle va `with`.
+- [ ] Enter/exit protokoli.
+- [ ] Class manager.
+- [ ] `contextmanager`.
+- [ ] Transaction, lock va ExitStack.
+- [ ] Async manager va test.
+
+## 6 soatlik dars rejasi
+
+| Vaqt | Mavzu | Natija |
+|---|---|---|
+| 1-soat | With va lifecycle | Xavfsiz fayl flow |
+| 2-soat | Enter/exit | Class timer |
+| 3-soat | contextmanager | Generator manager |
+| 4-soat | Transaction va lock | Commit/rollback flow |
+| 5-soat | ExitStack va async | Dynamic resources |
+| 6-soat | Test va loyiha | Transaction manager |
+
+## Kod misoli
 
 ```python
 from contextlib import contextmanager
+from collections.abc import Iterator
+
+
+class DatabaseSession:
+    def commit(self) -> None: ...
+    def rollback(self) -> None: ...
+    def close(self) -> None: ...
+
 
 @contextmanager
-def managed_resource():
-    print("Open")
+def transaction(session: DatabaseSession) -> Iterator[DatabaseSession]:
     try:
-        yield "resource"
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
     finally:
-        print("Close")
+        session.close()
 ```
 
-`yield` oldidan tayyorlash, undan keyingi `finally` ichida tozalash bajariladi.
+## Amaliy mashqlar
 
-## Muhim qoidalar
+1. Faylni `with` bilan o‘qish.
+2. Class-based timer manager.
+3. Working directory’ni vaqtincha almashtirish.
+4. Temporary file manager.
+5. Aniq exception’ni suppress qilish.
+6. Generator timer manager.
+7. Lock bilan shared counter.
+8. Transaction commit/rollback.
+9. ExitStack bilan bir nechta fayl.
+10. Async HTTP client manager maketi.
 
-- File, lock va connection kabi resurslarda `with` ishlating.
-- Cleanup kodini `finally` ichida saqlang.
-- `__exit__` exception ma’lumotlarini qabul qila oladi.
-- Context manager resurs sizib chiqishi (resource leak) xavfini kamaytiradi.
+## Mini-loyiha — Transaction va audit manager
 
-## Muhim / Core / Bonus
+- Transaction boshlash.
+- Success’da commit.
+- Exception’da rollback.
+- Har holatda close.
+- Duration va status audit log.
+- Sync va async interface.
+- Success/failure testlari.
 
-- **Muhim:** `with`, `__enter__`, `__exit__` va avtomatik cleanup.
-- **Core:** class context manager, exception bilan ishlash va `contextlib`.
-- **Bonus:** nested context, async context manager va `async with`.
+## Ko‘p uchraydigan xatolar
 
-## Amaliy mashq
+- Resursni manual close qilishni unutish.
+- Exit’da barcha xatoni True bilan yutish.
+- Generator manager’da `try/finally` yozmaslik.
+- Cleanup xatosi original xatoni yashirishi.
+- Lock ichida uzoq operatsiya.
+- Async resource’ni oddiy `with` bilan ishlatish.
+- Manager’ni noto‘g‘ri qayta ishlatish.
 
-Log file’ni ochib, bir nechta qator yozadigan context manager yarating. Block tugagach file yopilganini tekshiring. Keyin ichkarida exception yuz berganda ham cleanup ishlashini sinang.
+## Yakuniy tekshiruv
+
+- [ ] Resource lifecycle’ni tushunaman.
+- [ ] `with` qanday ishlashini bilaman.
+- [ ] Enter/exit yozaman.
+- [ ] Exception suppression’ni tushunaman.
+- [ ] `contextmanager` ishlataman.
+- [ ] Transaction manager yozaman.
+- [ ] ExitStack vazifasini bilaman.
+- [ ] Async context manager yozaman.
+- [ ] Cleanup testini yozaman.
+- [ ] Resource leak’ni oldini olaman.
+
+## Darsni tugatish mezoni
+
+- 10 ta mashq va transaction manager bajarilgan.
+- Success/failure’da cleanup isbotlangan.
+- Xatolar sababsiz suppress qilinmaydi.
+- Checklist’ning kamida 9 tasi bajarilgan.

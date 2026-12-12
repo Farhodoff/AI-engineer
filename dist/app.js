@@ -5,7 +5,19 @@ const sidebar = document.querySelector('#sidebar');
 const emptyState = document.querySelector('#emptyState');
 const visited = new Set(JSON.parse(localStorage.getItem('visitedStages') || '[]'));
 const params = new URLSearchParams(location.search);
-const readyTopics = new Set(['python-syntax', 'python-collections']);
+const readyTopics = new Set([
+  'python-syntax',
+  'python-collections',
+  'python-functions',
+  'python-oop',
+  'python-exceptions',
+  'python-modules-packages',
+  'python-files-json',
+  'python-type-hints',
+  'python-iterators-generators',
+  'python-decorators',
+  'python-context-managers',
+]);
 const requestedTopic = params.get('topic');
 const topic = readyTopics.has(requestedTopic) ? requestedTopic : null;
 

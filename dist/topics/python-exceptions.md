@@ -1,79 +1,200 @@
 # Exception handling
 
-Exception handling — dastur ishlayotganda yuz beradigan xatolarni ushlab, dastur to‘xtab qolishining oldini olish usuli. Maqsad xatoni yashirish emas, uni tushunarli boshqarishdir.
+Exception handling dasturdagi kutiladigan nosozliklarni nazorat qilish, foydalanuvchiga aniq xabar berish va resurslarni xavfsiz yopish imkonini beradi.
 
-## Mind map
+## Dars maqsadi
+
+Exception turlarini ajratish, aniq xatoni ushlash, custom exception yaratish, xatoni loglash va backend uchun barqaror error flow qurish.
+
+## Nimani o‘rganasiz?
 
 ### 1. Xato turlari
 
-- **Syntax error** — kod yozish qoidasi buzilgan.
-- **Runtime exception** — kod ishga tushganda yuz beradi.
-- **Logic error** — dastur ishlaydi, lekin noto‘g‘ri natija beradi.
+- Syntax error, runtime exception va logical error.
+- Exception yuz berganda normal oqim to‘xtashi.
+- Traceback tuzilishi.
+- Xato turi, xabar, fayl va qator.
 
-### 2. `try / except`
+### 2. `try` va `except`
 
-```python
-try:
-    age = int(input("Yoshingiz: "))
-    print(100 / age)
-except ValueError:
-    print("Faqat son kiriting")
-except ZeroDivisionError:
-    print("Yosh 0 bo‘lishi mumkin emas")
-```
-
-`try` ichida xato chiqishi mumkin bo‘lgan kod yoziladi. `except` shu xatoni ushlab, mos javob beradi.
+- Xavfli kodni `try`ga joylash.
+- Aniq exception’ni ushlash.
+- Bir nechta `except` bloklari.
+- Bir nechta turni tuple bilan ushlash.
 
 ### 3. `else` va `finally`
 
+- Xato bo‘lmasa `else` ishlashi.
+- Har holatda `finally` ishlashi.
+- Cleanup va resurs yopish.
+- `with` mavjud bo‘lsa undan foydalanish.
+
+### 4. `raise`
+
+- Xatoni ataylab ko‘tarish.
+- Input va business rule validation.
+- Tushunarli xabar yozish.
+- Tutib olingan exception’ni qayta ko‘tarish.
+
+### 5. Built-in exception’lar
+
+- `ValueError`, `TypeError`, `KeyError`, `IndexError`.
+- `FileNotFoundError`, `PermissionError`.
+- `ZeroDivisionError`, `TimeoutError`.
+- Vaziyatga mos exception tanlash.
+
+### 6. Custom exception
+
+- `Exception`dan meros olish.
+- Domain-specific nomlash.
+- Base domain exception.
+- Qo‘shimcha context attribute’lari.
+
+### 7. Exception chaining
+
+- `raise NewError(...) from error`.
+- Asl sababni yo‘qotmaslik.
+- Abstraction qatlamida xatoni tarjima qilish.
+- `from None`dan ehtiyotkor foydalanish.
+
+### 8. Catch scope
+
+- `try` blokini imkon qadar kichik tutish.
+- `except Exception` qachon mumkin.
+- Bare `except:` xavfi.
+- `BaseException`ni ushlamaslik.
+
+### 9. EAFP va LBYL
+
+- “Avval bajar, xato bo‘lsa ushla”.
+- “Avval tekshir, keyin bajar”.
+- Race condition ehtimoli.
+- Python’da EAFP uslubi.
+
+### 10. Logging
+
+- Exception’ni jim yutmaslik.
+- `logger.exception()` stack trace saqlashi.
+- User xabari va internal logni ajratish.
+- Token, password va PII’ni loglamaslik.
+
+### 11. API error mapping
+
+- Domain exception’ni HTTP status’ga aylantirish.
+- 400, 401, 403, 404, 409, 422, 500 farqi.
+- Yagona error response schema.
+- Internal tafsilotni client’ga bermaslik.
+
+### 12. Retry qilinadigan xatolar
+
+- Transient va permanent error.
+- Timeout, network va rate limit.
+- Validation xatosini retry qilmaslik.
+- Retry limit va backoff tushunchasi.
+
+### 13. Exception testlari
+
+- `pytest.raises()`.
+- Xato turi va message’ni tekshirish.
+- Failure path testlari.
+- Cleanup bajarilganini tekshirish.
+
+## O‘rganish ketma-ketligi
+
+- [ ] Traceback o‘qish.
+- [ ] `try/except/else/finally`.
+- [ ] Built-in va custom exception.
+- [ ] `raise` va chaining.
+- [ ] Logging va API mapping.
+- [ ] Failure path testlari.
+
+## 6 soatlik dars rejasi
+
+| Vaqt | Mavzu | Natija |
+|---|---|---|
+| 1-soat | Xato turlari va traceback | Xato diagnostikasi |
+| 2-soat | try/except/else/finally | Ishonchli input parser |
+| 3-soat | raise va custom exception | Domain errorlar |
+| 4-soat | Chaining, EAFP, logging | Saqlangan root cause |
+| 5-soat | API error mapping va retry | Backend error contract |
+| 6-soat | Test va mini-loyiha | Fayl import servisi |
+
+## Kod misoli
+
 ```python
-try:
-    result = int("42")
-except ValueError:
-    print("Conversion failed")
-else:
-    print("Natija:", result)
-finally:
-    print("Bu qism har doim ishlaydi")
-```
+class InsufficientBalanceError(Exception):
+    def __init__(self, balance: float, amount: float) -> None:
+        self.balance = balance
+        self.amount = amount
+        super().__init__("Hisobda mablag‘ yetarli emas")
 
-- `else` — xato chiqmasa ishlaydi.
-- `finally` — xato bo‘lsa ham, bo‘lmasa ham ishlaydi. Fayl yoki database connection yopishda foydali.
 
-### 4. Xatoni o‘zingiz chiqarish
-
-```python
-def withdraw(balance, amount):
+def withdraw(balance: float, amount: float) -> float:
+    if amount <= 0:
+        raise ValueError("Miqdor musbat bo‘lishi kerak")
     if amount > balance:
-        raise ValueError("Mablag‘ yetarli emas")
+        raise InsufficientBalanceError(balance, amount)
     return balance - amount
+
+
+try:
+    new_balance = withdraw(100, 150)
+except InsufficientBalanceError as error:
+    print(f"Xato: {error}; balans={error.balance}")
+else:
+    print(f"Yangi balans: {new_balance}")
 ```
 
-`raise` noto‘g‘ri holatni oldindan to‘xtatib, aniq xabar bilan exception chiqaradi.
+## Amaliy mashqlar
 
-### 5. Custom exception
+1. Xavfsiz son converter.
+2. Nolga bo‘lishni boshqaruvchi calculator.
+3. Mavjud bo‘lmagan dictionary key’ini boshqarish.
+4. Fayl topilmasa default yaratish.
+5. Yosh validation’i uchun `ValueError`.
+6. `UserNotFoundError` custom exception.
+7. Repository xatosini service xatosiga chain qilish.
+8. Exception’ni stack trace bilan loglash.
+9. Retry qilinadigan va qilinmaydigan xatolarni ajratish.
+10. `pytest.raises()` testlari.
 
-```python
-class InsufficientFundsError(Exception):
-    pass
-```
+## Mini-loyiha — CSV import servisi
 
-Katta loyihalarda domain’ga xos xatolar uchun alohida exception class yaratish mumkin.
+- Fayl mavjudligi va permission tekshiruvi.
+- Har qator uchun validation.
+- Noto‘g‘ri qatorlarni alohida error listga yig‘ish.
+- Critical xatoda importni to‘xtatish.
+- Custom `ImportValidationError`.
+- Yakuniy success/error hisoboti.
+- Log va failure testlari.
 
-## Muhim qoidalar
+## Ko‘p uchraydigan xatolar
 
-- Umumiy `except Exception`ni sababsiz ishlatmang.
-- Avval aniq exception turini ushlang.
-- Foydalanuvchiga tushunarli xabar, log’ga esa texnik tafsilot yozing.
-- Bo‘sh `except` yozmang, u xatoni yashirib yuboradi.
-- `finally`ni cleanup uchun ishlating.
+- Bare `except` ishlatish.
+- Exception’ni jim yutish.
+- Juda katta `try` blok.
+- Xato bo‘lmagan holatni exception bilan boshqarish.
+- Internal stack trace’ni foydalanuvchiga chiqarish.
+- Asl sababni chaining’siz yo‘qotish.
+- Validation xatosini retry qilish.
+- Secret’larni loglash.
 
-## Muhim / Core / Bonus
+## Yakuniy tekshiruv
 
-- **Muhim:** `try`, `except`, `ValueError`, `TypeError` va `finally`.
-- **Core:** `else`, `raise`, custom exception va logging.
-- **Bonus:** exception chaining, context manager va global error handler.
+- [ ] Syntax, runtime va logical error farqini bilaman.
+- [ ] Traceback o‘qiy olaman.
+- [ ] Aniq exception ushlayman.
+- [ ] `else` va `finally`ni to‘g‘ri ishlataman.
+- [ ] Custom exception yarataman.
+- [ ] Exception chaining qilaman.
+- [ ] EAFP va LBYL farqini bilaman.
+- [ ] Xatoni xavfsiz loglayman.
+- [ ] Domain xatoni API response’ga map qilaman.
+- [ ] Failure path testi yozaman.
 
-## Amaliy mashq
+## Darsni tugatish mezoni
 
-Foydalanuvchidan ikkita son oling va bo‘ling. Noto‘g‘ri input, nolga bo‘lish va boshqa xatolar uchun alohida xabar chiqaring. Har bir xatoni log’ga yozing.
+- 10 ta mashq va CSV import loyihasi bajarilgan.
+- Bare `except` ishlatilmagan.
+- Custom exception va chaining mavjud.
+- Checklist’ning kamida 9 tasi bajarilgan.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-engineer-roadmap-v9';
+const CACHE_NAME = 'ai-engineer-roadmap-v10';
 const APP_SHELL = [
   './',
   './index.html',
